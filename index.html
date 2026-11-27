@@ -98,7 +98,7 @@ const API=String((window.APP_CONFIG&&window.APP_CONFIG.API_URL)||"").trim();
 let D=rd("rt",{tx:[],rem:[],bud:{}}),acc=API?null:rd("rt_acc",null),me=null,HK=null,snap=JSON.stringify(D),SY=API?"☁️":"";
 try{me=sessionStorage.getItem("rt_me");HK=sessionStorage.getItem("rt_hk")}catch(e){}
 const setSY=x=>{SY=x;const e=$("sy");if(e)e.textContent=x};
-async function api(p){const r=await fetch(API,{method:"POST",body:JSON.stringify({...p,h:HK})});const j=await r.json();if(!j.ok)throw new Error(j.err||"gagal");return j}
+async function api(p){const r=await fetch(API,{method:"POST",body:JSON.stringify({h:HK,...p})});const j=await r.json();if(!j.ok)throw new Error(j.err||"gagal");return j}
 async function pull(){const j=await api({a:"all"});D={tx:j.tx,rem:j.rem,bud:j.bud};wr("rt",D);snap=JSON.stringify(D)}
 const idm=a=>new Map(a.map(x=>[x.id,JSON.stringify(x)]));
 function dif(o,n){const A=idm(o),B=idm(n);return{add:n.filter(x=>!A.has(x.id)),upd:n.filter(x=>A.has(x.id)&&A.get(x.id)!=B.get(x.id)),del:o.filter(x=>!B.has(x.id)).map(x=>x.id)}}
