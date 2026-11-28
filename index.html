@@ -126,6 +126,24 @@ details.card summary{cursor:pointer;list-style:none}details.card ol{padding-left
 .mem{display:flex;gap:12px;align-items:center}.mem .t{flex:1;min-width:0}.cam{position:absolute;right:-2px;bottom:-2px;background:var(--b);border-radius:50%;font-size:11px;padding:3px}
 .fpv{height:130px;border-radius:16px;background:var(--inp) center/cover no-repeat;margin-bottom:10px;display:grid;place-items:center;color:var(--mu)}
 .nav .fab{flex:none}
+.splash{min-height:82vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:radial-gradient(circle at 50% 38%,#8fb4ff55,transparent 62%)}
+.sp-wrap{position:relative;width:160px;height:160px;display:grid;place-items:center}
+.sp-ring{position:absolute;inset:26px;border-radius:50%;border:2px solid var(--b2);opacity:0;animation:spr 2.4s ease-out infinite}.sp-ring.r2{animation-delay:1.2s}
+@keyframes spr{0%{transform:scale(.75);opacity:.6}100%{transform:scale(1.55);opacity:0}}
+.sp-orbit{position:absolute;inset:0;animation:spo 2.4s linear infinite}
+.sp-orbit i{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;box-shadow:0 0 12px currentColor}
+.sp-orbit i:nth-child(1){transform:rotate(0deg) translateY(-74px);background:#f59e0b;color:#f59e0b}
+.sp-orbit i:nth-child(2){transform:rotate(120deg) translateY(-74px);background:#22c55e;color:#22c55e}
+.sp-orbit i:nth-child(3){transform:rotate(240deg) translateY(-74px);background:#ec4899;color:#ec4899}
+@keyframes spo{to{transform:rotate(360deg)}}
+.sp-logo{width:92px;height:92px;font-size:46px;border-radius:29px;margin:0;animation:spf 1.8s ease-in-out infinite}
+@keyframes spf{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.05)}}
+.sp-name{font-size:25px;letter-spacing:.2px;animation:spi .9s ease both}.sp-name i{font-style:normal;color:var(--b)}
+@keyframes spi{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.sp-bar{width:150px;height:5px;border-radius:5px;background:var(--ln);overflow:hidden}
+.sp-bar i{display:block;width:42%;height:100%;border-radius:5px;background:linear-gradient(90deg,#1648c4,#4f8bff,#22c55e);animation:spb 1.3s ease-in-out infinite}
+@keyframes spb{0%{transform:translateX(-110%)}100%{transform:translateX(270%)}}
+@media(prefers-reduced-motion:reduce){.sp-ring,.sp-orbit,.sp-logo,.sp-bar i{animation:none}.sp-ring{opacity:.3}}
 </style>
 </head>
 <body>
@@ -207,11 +225,13 @@ function sha256hex(str){
 }
 async function H(s){return sha256hex("hf:"+s)}
 
+/* ---------- layar pembuka ---------- */
+function splash(){return `<div class="splash"><div class="sp-wrap"><div class="sp-ring"></div><div class="sp-ring r2"></div><div class="sp-orbit"><i></i><i></i><i></i></div><div class="logo sp-logo">${IMG("logo","👛")}</div></div><b class="sp-name">Hadvhy <i>Family</i></b><div class="sp-bar"><i></i></div></div>`}
 /* ---------- login ---------- */
 let li=0;
 async function boot(){
   if(API){
-    $("app").innerHTML='<div class="auth"><div class="logo">👛</div><p class="mu">Menghubungkan ke spreadsheet…</p></div>';
+    $("app").innerHTML=splash();
     try{const s=await api({a:"status"});acc=s.setup?{m:s.m}:null;if(acc&&me&&HK)await pull()}
     catch(e){
       if(e.message=="auth"){me=null;HK=null;try{sessionStorage.clear();localStorage.removeItem("rt_me");localStorage.removeItem("rt_hk")}catch(_){}return boot()}
@@ -442,11 +462,11 @@ function rs(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=J
 const HARI=["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu","Minggu"],dayIdx=()=>(new Date().getDay()+6)%7,V=id=>$(id).value;
 function put(c,o){D[c].push({id:uid(),...o});save();shell()}
 function delx(c,id){if(confirm("Hapus catatan ini?\nTindakan ini tidak bisa dibatalkan.")){D[c]=D[c].filter(x=>x.id!=id);save();shell()}}
-const NM=v=>v===""||v==null?"":+v;
+const NM=v=>{if(v===""||v==null)return"";const n=parseFloat(String(v).trim().replace(",","."));return isNaN(n)?"":n};const dc=x=>String(x).replace(".",",");
 function spark(a,key,t,c){
   const p=a.filter(x=>x[key]!==""&&x[key]!=null).map(x=>({l:x.date.slice(5).split("-").reverse().join("/"),v:+x[key]}));if(p.length<2)return"";
   const W=320,H=112,pl=36,mn=Math.min(...p.map(x=>x.v)),mx=Math.max(...p.map(x=>x.v)),r=mx-mn||1,X=i=>pl+i/(p.length-1)*(W-pl-10),Y=v=>10+(1-(v-mn)/r)*(H-34);
-  return `<div class="card"><h2>${t}</h2><svg viewBox="0 0 ${W} ${H}" width="100%"><path d="${p.map((q,i)=>(i?"L":"M")+X(i)+","+Y(q.v)).join(" ")}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>${p.map((q,i)=>`<circle cx="${X(i)}" cy="${Y(q.v)}" r="3.5" fill="${c}"/><text x="${X(i)}" y="${H-6}" font-size="8.5" fill="var(--mu)" text-anchor="middle">${i%Math.ceil(p.length/6)?"":q.l}</text>`).join("")}<text x="${pl-4}" y="${Y(mx)+3}" font-size="9" fill="var(--mu)" text-anchor="end">${mx}</text><text x="${pl-4}" y="${Y(mn)+3}" font-size="9" fill="var(--mu)" text-anchor="end">${mn}</text></svg></div>`;
+  return `<div class="card"><h2>${t}</h2><svg viewBox="0 0 ${W} ${H}" width="100%"><path d="${p.map((q,i)=>(i?"L":"M")+X(i)+","+Y(q.v)).join(" ")}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>${p.map((q,i)=>`<circle cx="${X(i)}" cy="${Y(q.v)}" r="3.5" fill="${c}"/><text x="${X(i)}" y="${H-6}" font-size="8.5" fill="var(--mu)" text-anchor="middle">${i%Math.ceil(p.length/6)?"":q.l}</text>`).join("")}<text x="${pl-4}" y="${Y(mx)+3}" font-size="9" fill="var(--mu)" text-anchor="end">${dc(mx)}</text><text x="${pl-4}" y="${Y(mn)+3}" font-size="9" fill="var(--mu)" text-anchor="end">${dc(mn)}</text></svg></div>`;
 }
 const EX={
 pushup:["Push-up","Dada, trisep, bahu","3×12",["Posisi plank, tangan selebar bahu, tubuh lurus","Turunkan dada hingga hampir menyentuh lantai, siku sekitar 45°","Dorong naik sampai lengan lurus, perut tetap kencang"],"Pemula boleh dengan lutut menempel lantai."],
@@ -476,11 +496,11 @@ function kids(){
   const all=D.grow.filter(g=>g.kid==k.id),gr=all.filter(g=>g.kind!="imun").sort((a,b)=>a.date.localeCompare(b.date)),im=all.filter(g=>g.kind=="imun").sort((a,b)=>b.date.localeCompare(a.date));
   const L=gr[gr.length-1]||{},P=gr[gr.length-2];
   const has=(o,x)=>o&&o[x]!==""&&o[x]!=null;
-  const box=(t,x,u)=>`<div class="st" style="background:var(--inp)"><small>${t}</small><b>${has(L,x)?L[x]+" "+u:"—"}</b>${has(L,x)&&has(P,x)?(d=>`<small class="${d>=0?"g":"r"}">${d>=0?"+":""}${d.toFixed(1)}</small>`)(L[x]-P[x]):""}</div>`;
+  const box=(t,x,u)=>`<div class="st" style="background:var(--inp)"><small>${t}</small><b>${has(L,x)?dc(L[x])+" "+u:"—"}</b>${has(L,x)&&has(P,x)?(d=>`<small class="${d>=0?"g":"r"}">${d>=0?"+":""}${dc(d.toFixed(1))}</small>`)(L[x]-P[x]):""}</div>`;
   h+=`<div class="card"><div style="display:flex;gap:12px;align-items:center">${av(D.fam.find(f=>f.id==k.id),k.name,52)}<div><b style="font-size:17px">${esc(k.name)}</b><br><small class="mu">Umur ${umur(k.dob)} · lahir ${fd(k.dob)}</small></div><button class="x" style="margin-left:auto;font-size:18px" onclick="edit('kids','${k.id}')">✏️</button></div><div class="s3" style="margin-top:12px">${box("Tinggi","h","cm")}${box("Berat","w","kg")}${box("L. Kepala","hc","cm")}</div></div>
-  <div class="card"><h2>Catat Pengukuran</h2><div class="two2"><div><label>TANGGAL</label><input type="date" id="g_d" value="${today()}"></div><div><label>TINGGI (cm)</label><input id="g_h" type="number" step="0.1"></div><div><label>BERAT (kg)</label><input id="g_w" type="number" step="0.01"></div><div><label>L. KEPALA (cm)</label><input id="g_c" type="number" step="0.1"></div></div><label>CATATAN</label><input id="g_n" placeholder="mis. Posyandu / dokter"><button class="pbtn" onclick="addGrow('${k.id}')">+ Simpan</button></div>`+
+  <div class="card"><h2>Catat Pengukuran</h2><div class="two2"><div><label>TANGGAL</label><input type="date" id="g_d" value="${today()}"></div><div><label>TINGGI (cm)</label><input id="g_h" inputmode="decimal" placeholder="mis. 85,5"></div><div><label>BERAT (kg)</label><input id="g_w" inputmode="decimal" placeholder="mis. 11,25"></div><div><label>L. KEPALA (cm)</label><input id="g_c" inputmode="decimal" placeholder="mis. 46,5"></div></div><label>CATATAN</label><input id="g_n" placeholder="mis. Posyandu / dokter"><button class="pbtn" onclick="addGrow('${k.id}')">+ Simpan</button></div>`+
   spark(gr,"h","Grafik Tinggi (cm)","#2f6bef")+spark(gr,"w","Grafik Berat (kg)","#f59e0b")+
-  `<div class="card"><h2>Riwayat Pengukuran</h2>${gr.length?gr.slice().reverse().map(g=>`<div class="it"><div class="t"><b>${has(g,"h")?g.h+" cm":"–"} · ${has(g,"w")?g.w+" kg":"–"}${has(g,"hc")?" · LK "+g.hc:""}</b><small class="mu">${fd(g.date)}${g.note?" • "+esc(g.note):""}</small></div><button class="x" onclick="edit('grow','${g.id}')">✏️</button><button class="x" onclick="delx('grow','${g.id}')">✕</button></div>`).join(""):`<div class="empty">Belum ada pengukuran.</div>`}</div>
+  `<div class="card"><h2>Riwayat Pengukuran</h2>${gr.length?gr.slice().reverse().map(g=>`<div class="it"><div class="t"><b>${has(g,"h")?dc(g.h)+" cm":"–"} · ${has(g,"w")?dc(g.w)+" kg":"–"}${has(g,"hc")?" · LK "+dc(g.hc):""}</b><small class="mu">${fd(g.date)}${g.note?" • "+esc(g.note):""}</small></div><button class="x" onclick="edit('grow','${g.id}')">✏️</button><button class="x" onclick="delx('grow','${g.id}')">✕</button></div>`).join(""):`<div class="empty">Belum ada pengukuran.</div>`}</div>
   <div class="card"><h2>💉 Imunisasi</h2><div class="two2"><div><label>VAKSIN</label><select id="i_v">${opts(VAK)}</select></div><div><label>TANGGAL</label><input type="date" id="i_d" value="${today()}"></div></div><button class="pbtn" onclick="addImun('${k.id}')">+ Catat Imunisasi</button>
   ${im.map(g=>`<div class="it"><span>✅</span><div class="t"><b>${esc(g.note)}</b><small class="mu">${fd(g.date)}</small></div><button class="x" onclick="edit('grow','${g.id}')">✏️</button><button class="x" onclick="delx('grow','${g.id}')">✕</button></div>`).join("")}
   <p class="mu sm">Panduan umum. Ikuti jadwal dari dokter / Buku KIA, dan bandingkan ukuran anak dengan kurva pertumbuhan di Buku KIA atau tanyakan ke tenaga kesehatan.</p></div>
@@ -520,9 +540,9 @@ function gym(){
   }else if(T=="l"){
     const fw=D.wo.filter(gwOk),wl=fw.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20),pr={},all=!S.gw||S.gw=="all";fw.forEach(w=>{const k=all?w.ex+" · "+(w.who||"Bersama"):w.ex;pr[k]=Math.max(pr[k]||0,+w.kg||0)});
     const rk=Object.entries(pr).filter(v=>v[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5);
-    h+=`<div class="card"><h2>Catat Latihan</h2><div class="two2"><div><label>TANGGAL</label><input type="date" id="w_d" value="${today()}"></div><div><label>LATIHAN</label><select id="w_e">${opts(Object.values(EX).map(e=>e[0]))}</select></div><div><label>SET</label><input id="w_s" type="number" value="3"></div><div><label>REPS</label><input id="w_r" type="number" value="10"></div><div><label>BEBAN (kg)</label><input id="w_k" type="number" step="0.5"></div><div><label>CATATAN</label><input id="w_n"></div><div><label>UNTUK</label><select id="w_w">${sx(S_(WHO),gwSel())}</select></div></div><button class="pbtn" onclick="addWo()">+ Simpan</button></div>
-    ${rk.length?`<div class="card"><h2>🏆 Beban Terberat</h2>${rk.map(v=>`<div class="row2"><span>${esc(v[0])}</span><b>${v[1]} kg</b></div>`).join("")}</div>`:""}
-    <div class="card"><h2>Riwayat</h2>${wl.length?wl.map(w=>`<div class="it"><div class="t"><b>${esc(w.ex)} ${whoTag(w.who)}</b><small class="mu">${fd(w.date)} • ${w.sets}×${w.reps}${w.kg!==""&&w.kg!=null?" @ "+w.kg+" kg":""}${w.note?" • "+esc(w.note):""}</small></div><button class="x" onclick="edit('wo','${w.id}')">✏️</button><button class="x" onclick="delx('wo','${w.id}')">✕</button></div>`).join(""):`<div class="empty">Belum ada catatan latihan.</div>`}</div>`;
+    h+=`<div class="card"><h2>Catat Latihan</h2><div class="two2"><div><label>TANGGAL</label><input type="date" id="w_d" value="${today()}"></div><div><label>LATIHAN</label><select id="w_e">${opts(Object.values(EX).map(e=>e[0]))}</select></div><div><label>SET</label><input id="w_s" type="number" value="3"></div><div><label>REPS</label><input id="w_r" type="number" value="10"></div><div><label>BEBAN (kg)</label><input id="w_k" inputmode="decimal" placeholder="mis. 42,5"></div><div><label>CATATAN</label><input id="w_n"></div><div><label>UNTUK</label><select id="w_w">${sx(S_(WHO),gwSel())}</select></div></div><button class="pbtn" onclick="addWo()">+ Simpan</button></div>
+    ${rk.length?`<div class="card"><h2>🏆 Beban Terberat</h2>${rk.map(v=>`<div class="row2"><span>${esc(v[0])}</span><b>${dc(v[1])} kg</b></div>`).join("")}</div>`:""}
+    <div class="card"><h2>Riwayat</h2>${wl.length?wl.map(w=>`<div class="it"><div class="t"><b>${esc(w.ex)} ${whoTag(w.who)}</b><small class="mu">${fd(w.date)} • ${w.sets}×${w.reps}${w.kg!==""&&w.kg!=null?" @ "+dc(w.kg)+" kg":""}${w.note?" • "+esc(w.note):""}</small></div><button class="x" onclick="edit('wo','${w.id}')">✏️</button><button class="x" onclick="delx('wo','${w.id}')">✕</button></div>`).join(""):`<div class="empty">Belum ada catatan latihan.</div>`}</div>`;
   }else{
     h+=`<div class="card"><h2>Pemanasan & Keselamatan</h2><p style="margin:0;line-height:1.7">• Pemanasan 5–10 menit sebelum angkat beban.<br>• Mulai dengan beban ringan, utamakan teknik, naikkan bertahap.<br>• Istirahat 60–90 detik antar set dan minum cukup.<br>• Hentikan bila nyeri tajam, pusing, atau sesak.<br>• Bila punya riwayat jantung, tensi tinggi, atau cedera, konsultasikan ke dokter dulu.<br>• Akhiri dengan peregangan 5 menit.</p></div>`+
     Object.values(EX).map(e=>`<details class="card"><summary><b>${e[0]}</b> <span class="tag">${e[1]}</span> <small class="mu">${e[2]}</small></summary><ol>${e[3].map(x=>`<li>${x}</li>`).join("")}</ol><p class="mu sm" style="margin:0">💡 ${e[4]}</p></details>`).join("");
@@ -547,12 +567,12 @@ function stat(t,who,a,b){a=+a;b=+b;const H=["Tinggi","late"],W=["Waspada","soon"
 function hl(){
   const ws=["Suami","Istri",...D.kids.map(k=>k.name)];if(!ws.includes(S.hw))S.hw="Suami";if(!TY[S.ht])S.ht="Tekanan darah";
   const mine=D.hl.filter(x=>x.who==S.hw),cur=mine.filter(x=>x.type==S.ht).sort((a,b)=>b.date.localeCompare(a.date)),td=S.ht=="Tekanan darah";
-  const last=t=>mine.filter(x=>x.type==t).sort((a,b)=>b.date.localeCompare(a.date))[0],vv=x=>x.v1+(x.v2!==""&&x.v2!=null?"/"+x.v2:"");
+  const last=t=>mine.filter(x=>x.type==t).sort((a,b)=>b.date.localeCompare(a.date))[0],vv=x=>dc(x.v1)+(x.v2!==""&&x.v2!=null?"/"+dc(x.v2):"");
   const cards=Object.keys(TY).map(t=>{const l=last(t);if(!l)return"";const s=stat(t,S.hw,l.v1,l.v2);return `<div class="st" style="background:var(--card);border:1px solid var(--ln)"><small>${t}</small><b>${vv(l)} <small>${TY[t]}</small></b>${s?`<span class="tag ${s[1]}">${s[0]}</span>`:""}</div>`}).join("");
   return back("Kesehatan","home")+`<div class="seg" style="flex-wrap:wrap">${ws.map(w=>`<button class="${S.hw==w?"on":""}" data-w="${esc(w)}" onclick="S.hw=this.dataset.w;shell()">${esc(w)}</button>`).join("")}</div>
   ${cards?`<div class="s3x">${cards}</div>`:`<div class="card empty">Belum ada catatan kesehatan untuk ${esc(S.hw)}.</div>`}
   <div class="card"><h2>Catat Pengukuran</h2><label>JENIS</label><select onchange="S.ht=this.value;shell()">${Object.keys(TY).map(t=>`<option ${t==S.ht?"selected":""}>${t}</option>`).join("")}</select>
-  <div class="two2"><div><label>TANGGAL</label><input type="date" id="h_d" value="${today()}"></div><div><label>${td?"SISTOL":"NILAI ("+TY[S.ht]+")"}</label><input id="h_1" type="number" step="0.1"></div>${td?`<div><label>DIASTOL</label><input id="h_2" type="number"></div>`:""}</div>
+  <div class="two2"><div><label>TANGGAL</label><input type="date" id="h_d" value="${today()}"></div><div><label>${td?"SISTOL":"NILAI ("+TY[S.ht]+")"}</label><input id="h_1" inputmode="decimal"></div>${td?`<div><label>DIASTOL</label><input id="h_2" inputmode="decimal"></div>`:""}</div>
   <label>CATATAN</label><input id="h_n" placeholder="opsional"><button class="pbtn" onclick="addHl()">+ Simpan</button></div>`+
   spark(cur.slice().reverse(),"v1","Grafik "+S.ht+" ("+TY[S.ht]+")","#e5484d")+
   `<div class="card"><h2>Riwayat ${S.ht}</h2>${cur.length?cur.map(x=>{const s=stat(S.ht,S.hw,x.v1,x.v2);return `<div class="it"><div class="t"><b>${vv(x)} ${TY[S.ht]}</b><small class="mu">${fd(x.date)}${x.note?" • "+esc(x.note):""}</small></div>${s?`<span class="tag ${s[1]}">${s[0]}</span>`:""}<button class="x" onclick="edit('hl','${x.id}')">✏️</button><button class="x" onclick="delx('hl','${x.id}')">✕</button></div>`}).join(""):`<div class="empty">Belum ada data.</div>`}</div>
@@ -562,7 +582,7 @@ function addHl(){
   const td=S.ht=="Tekanan darah",v1=V("h_1");
   if(v1==="")return alert("Isi nilainya dulu.");
   if(td&&V("h_2")==="")return alert("Isi sistol dan diastol.");
-  if(!(+v1>0)||(td&&!(+V("h_2")>0)))return alert("Nilai harus berupa angka lebih dari 0.");
+  if(!(NM(v1)>0)||(td&&!(NM(V("h_2"))>0)))return alert("Nilai harus berupa angka lebih dari 0.");
   put("hl",{date:V("h_d")||today(),who:S.hw,type:S.ht,v1:NM(v1),v2:td?NM(V("h_2")):"",note:V("h_n")});
 }
 /* ===== Ubah catatan (modal) ===== */
@@ -594,7 +614,7 @@ function edit(c,id){
   const fh=q=>{const k=q[0],l=q[1],t=q[2],v=o[k]==null?"":o[k],i="ed_"+k;
     if(t=="sel")return '<label>'+l+'</label><select id="'+i+'" '+(q[4]||"")+'>'+sx(withCur(q[3],v),v)+'</select>';
     if(t=="money")return '<label>'+l+'</label><input id="'+i+'" inputmode="numeric" value="'+(v?(+v).toLocaleString("id-ID"):"")+'" oninput="fm2(this)">';
-    return '<label>'+l+'</label><input id="'+i+'" type="'+t+'"'+(t=="number"?' step="any" inputmode="decimal"':"")+' value="'+esc(v)+'">'};
+    return '<label>'+l+'</label><input id="'+i+'" type="'+(t=="number"?"text":t)+'"'+(t=="number"?' inputmode="decimal"':"")+' value="'+esc(t=="number"?dc(v):v)+'">'};
   const m=document.createElement("div");m.id="edm";
   m.style.cssText="position:fixed;inset:0;z-index:50;background:#0009;display:flex;align-items:flex-end;justify-content:center";
   m.onclick=e=>{if(e.target==m)edClose()};
@@ -661,10 +681,10 @@ async function addMem(){
 }
 function delMem(id){if(confirm("Hapus anggota ini? Data tumbuh kembangnya ikut terhapus.")){D.fam=D.fam.filter(x=>x.id!=id);D.kids=D.kids.filter(x=>x.id!=id);D.grow=D.grow.filter(g=>g.kid!=id);save();shell()}}
 function goal(){
-  return back("Target & Progres","home")+`<div class="card"><h2>Tambah Target</h2><label>NAMA TARGET</label><input id="o_n" placeholder="mis. Tabungan Keluarga"><div class="two2"><div><label>TARGET</label><input id="o_t" type="number"></div><div><label>SAAT INI</label><input id="o_c" type="number" value="0"></div><div><label>SATUAN</label><input id="o_u" placeholder="Rp / langkah / buku"></div><div><label>IKON</label><select id="o_i">${opts(["🐷","👟","📖","🎯","🏠","✈️","🎓"])}</select></div></div><button class="pbtn" onclick="addGoal()">+ Simpan</button></div>`+
+  return back("Target & Progres","home")+`<div class="card"><h2>Tambah Target</h2><label>NAMA TARGET</label><input id="o_n" placeholder="mis. Tabungan Keluarga"><div class="two2"><div><label>TARGET</label><input id="o_t" inputmode="decimal"></div><div><label>SAAT INI</label><input id="o_c" inputmode="decimal" value="0"></div><div><label>SATUAN</label><input id="o_u" placeholder="Rp / langkah / buku"></div><div><label>IKON</label><select id="o_i">${opts(["🐷","👟","📖","🎯","🏠","✈️","🎓"])}</select></div></div><button class="pbtn" onclick="addGoal()">+ Simpan</button></div>`+
   (D.goal.length?D.goal.map(g=>{const p=g.target?Math.min(100,Math.round(g.now/g.target*100)):0;return `<div class="card"><div class="row2"><b>${g.icon} ${esc(g.name)}</b><span><button class="x" onclick="upGoal('${g.id}')">📈 Progres</button><button class="x" onclick="edit('goal','${g.id}')">✏️</button><button class="x" onclick="delx('goal','${g.id}')">✕</button></span></div><small class="mu">${fmtU(g.now,g.unit)} / ${fmtU(g.target,g.unit)}</small><div class="bar"><i style="width:${p}%"></i></div><b>${p}%</b></div>`}).join(""):`<div class="card empty">Belum ada target.</div>`);
 }
-function addGoal(){const t=+V("o_t");if(!V("o_n").trim()||!(t>0))return alert("Isi nama dan target.");put("goal",{name:V("o_n").trim(),icon:V("o_i"),target:t,now:+V("o_c")||0,unit:V("o_u").trim()})}
+function addGoal(){const t=+NM(V("o_t"));if(!V("o_n").trim()||!(t>0))return alert("Isi nama dan target.");put("goal",{name:V("o_n").trim(),icon:V("o_i"),target:t,now:+NM(V("o_c"))||0,unit:V("o_u").trim()})}
 function upGoal(id){const g=D.goal.find(x=>x.id==id),v=prompt("Nilai saat ini:",g.now);if(v===null)return;const n=parseFloat(String(v).replace(",","."));if(!isNaN(n)){g.now=n;save();shell()}}
 function grp(){
   const g=GRP[S.grp]||GRP.rt,a=mon(S.bln).filter(t=>t.type=="out"&&g[1].includes(t.cat)).sort((x,y)=>y.date.localeCompare(x.date)),bs={};a.forEach(t=>{bs[t.sub]=(bs[t.sub]||0)+t.amt});
